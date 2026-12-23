@@ -1,0 +1,26 @@
+{
+  "largest_extent": {
+    "radar": {
+      "flood_km2": 58.874704726438125,
+      "cropland_ha": 2259.287022472394,
+      "people": 2816.865061
+    },
+    "optical": {
+      "flood_km2": 106.63609377159929,
+      "cropland_ha": 3238.1219576816243,
+      "people": 11244.613986999999
+    },
+    "either": {
+      "flood_km2": 116.77256106149689,
+      "cropland_ha": 3632.5317468234393,
+      "people": 11496.995409
+    }
+  },
+  "study_area": {
+    "floodplain_km2": 811.7543767989727,
+    "cropland_ha": 8820.710682187771,
+    "people_floodplain": 101808.71969599999,
+    "people_all": 246501.59324999998,
+    "facilities": 12
+  }
+}

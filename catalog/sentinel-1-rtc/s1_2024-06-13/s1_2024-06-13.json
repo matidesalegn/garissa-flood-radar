@@ -1,0 +1,88 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "s1_2024-06-13",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          39.0,
+          -1.0
+        ],
+        [
+          40.0,
+          -1.0
+        ],
+        [
+          40.0,
+          0.0
+        ],
+        [
+          39.0,
+          0.0
+        ],
+        [
+          39.0,
+          -1.0
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    39.0,
+    -1.0,
+    40.0,
+    0.0
+  ],
+  "properties": {
+    "platform": "sentinel-1a",
+    "sat:orbit_state": "ascending",
+    "sat:relative_orbit": 159,
+    "sat:absolute_orbit": 54306,
+    "sar:instrument_mode": "IW",
+    "datetime": "2024-06-13T15:40:06.821596Z"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "vv": {
+      "href": "https://deafrica-sentinel-1.s3.af-south-1.amazonaws.com/s1_rtc/S01E039/2024/06/13/069B2D/s1_rtc_069B2D_S01E039_2024_06_13_VV.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "file:size": 105958927,
+      "s3:etag": "425a6c9c262544de820c667440d030e4",
+      "roles": [
+        "data"
+      ]
+    },
+    "vh": {
+      "href": "https://deafrica-sentinel-1.s3.af-south-1.amazonaws.com/s1_rtc/S01E039/2024/06/13/069B2D/s1_rtc_069B2D_S01E039_2024_06_13_VH.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "file:size": 107828444,
+      "s3:etag": "0d34aa51c893dcf18b9b19abb658a327",
+      "roles": [
+        "data"
+      ]
+    },
+    "mask": {
+      "href": "https://deafrica-sentinel-1.s3.af-south-1.amazonaws.com/s1_rtc/S01E039/2024/06/13/069B2D/s1_rtc_069B2D_S01E039_2024_06_13_MASK.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "file:size": 115947,
+      "s3:etag": "8110d2ce8788d7b04958fba1c5049996",
+      "roles": [
+        "data"
+      ]
+    }
+  }
+}

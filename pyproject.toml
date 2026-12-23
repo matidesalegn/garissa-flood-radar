@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "garissa-flood-radar"
+version = "0.1.0"
+description = "The 2024 Garissa flood in Kenya from open Sentinel-1 radar: water maps, exposure and an honest accuracy check"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Matiwos Desalegn"}]
+requires-python = ">=3.12"
+dependencies = [
+  "dask>=2026.1", "duckdb>=1.4", "geopandas>=1.1", "h3>=4.2", "matplotlib>=3.10", "numpy>=2.2",
+  "pandas>=2.3", "pyarrow>=21", "pystac>=1.13", "pyyaml>=6", "rasterio>=1.4.3", "scipy>=1.15",
+  "shapely>=2.1", "xarray>=2026.1", "zarr>=3.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.12"]
+
+[project.scripts]
+garissa-flood = "garissa_flood.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "N", "BLE"]
+ignore = ["S101", "S608"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

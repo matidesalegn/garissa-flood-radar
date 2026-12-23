@@ -1,0 +1,95 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [],
+  "id": "s2_2024-06-13",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          38.99982922630181,
+          -0.9933849970475733
+        ],
+        [
+          39.98665435310946,
+          -0.9933849970475733
+        ],
+        [
+          39.98665435310946,
+          -9.045963641167696e-06
+        ],
+        [
+          38.99982922630181,
+          -9.045963641167696e-06
+        ],
+        [
+          38.99982922630181,
+          -0.9933849970475733
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    38.99982922630181,
+    -0.9933849970475733,
+    39.98665435310946,
+    -9.045963641167696e-06
+  ],
+  "properties": {
+    "platform": "sentinel-2b",
+    "eo:cloud_cover": 9.056509,
+    "scene": "S2B_37MEV_20240613_0_L2A",
+    "datetime": "2024-06-13T07:50:09.011000Z"
+  },
+  "links": [
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    }
+  ],
+  "assets": {
+    "green": {
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/M/EV/2024/6/S2B_37MEV_20240613_0_L2A/B03.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "file:size": 224412448,
+      "s3:etag": "fee37fd5eb534bfdfffefdcea40e1c3c-27",
+      "roles": [
+        "data"
+      ]
+    },
+    "swir16": {
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/M/EV/2024/6/S2B_37MEV_20240613_0_L2A/B11.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "file:size": 61450974,
+      "s3:etag": "809fb692dd1a0132c45c76a2ed3bb15b-8",
+      "roles": [
+        "data"
+      ]
+    },
+    "scl": {
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/M/EV/2024/6/S2B_37MEV_20240613_0_L2A/SCL.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "file:size": 2637711,
+      "s3:etag": "281b5958e5bb41ff2f3f9253f050b416",
+      "roles": [
+        "data"
+      ]
+    },
+    "visual": {
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/37/M/EV/2024/6/S2B_37MEV_20240613_0_L2A/TCI.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "file:size": 349090911,
+      "s3:etag": "516949462b7a845f49bdf301c3fdc1be-42",
+      "roles": [
+        "data"
+      ]
+    }
+  }
+}

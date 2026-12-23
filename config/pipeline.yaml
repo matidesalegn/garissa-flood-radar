@@ -1,0 +1,88 @@
+# Garissa flood radar: the whole run is reproducible from this file and the pinned scenes below.
+
+area:
+  name: garissa
+  # Tana River from the Mbalambala reach to below Garissa. Inside one radar tile (S01E039)
+  # and one optical tile (37MEV), so nothing needs mosaicking.
+  bbox: [39.10, -0.98, 39.96, -0.02]     # west, south, east, north (degrees, WGS84)
+  resolution: 0.0002                     # the radar product's own grid, about 22 m
+
+radar:
+  bucket_url: https://deafrica-sentinel-1.s3.af-south-1.amazonaws.com
+  prefix: s1_rtc
+  tile: S01E039
+  # Every date is the same track (relative orbit 159, ascending), so angles match between dates.
+  relative_orbit: 159
+  baseline_dates: ["2024-01-21", "2024-02-02", "2024-02-14", "2024-02-26", "2024-03-09", "2024-03-21"]
+  event_dates: ["2024-04-02", "2024-04-14", "2024-04-26", "2024-05-08", "2024-05-20",
+                "2024-06-01", "2024-06-13", "2024-06-25"]
+
+optical:
+  bucket_url: https://sentinel-cogs.s3.us-west-2.amazonaws.com
+  prefix: sentinel-s2-l2a-cogs/37/M/EV
+  tile: 37MEV
+  scenes:
+    "2024-02-14": S2B_37MEV_20240214_0_L2A     # dry season, same day as a radar pass
+    "2024-04-14": S2B_37MEV_20240414_0_L2A
+    "2024-04-29": S2A_37MEV_20240429_0_L2A     # the image UNOSAT mapped
+    "2024-05-09": S2A_37MEV_20240509_0_L2A
+    "2024-05-14": S2B_37MEV_20240514_0_L2A
+    "2024-05-19": S2A_37MEV_20240519_0_L2A
+    "2024-06-03": S2B_37MEV_20240603_0_L2A
+    "2024-06-13": S2B_37MEV_20240613_0_L2A
+  mndwi_threshold: 0.0
+  # Sentinel-2 scene classes kept as clear: dark, vegetation, bare, water, unclassified.
+  clear_classes: [2, 4, 5, 6, 7]
+  cloud_buffer_px: 5
+
+static:
+  worldcover: https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_S03E039_Map.tif
+  cropland_class: 40
+  dem: https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S01_00_E039_00_DEM/Copernicus_DSM_COG_10_S01_00_E039_00_DEM.tif
+  hrsl_vrt: https://dataforgood-fb-data.s3.amazonaws.com/hrsl-cogs/hrsl_general/hrsl_general-latest.vrt
+  overture_release: "2026-12-16.0"
+  # JRC Global Surface Water: share of clear observations, 1984 to 2021, that were water (percent).
+  jrc_occurrence: https://storage.googleapis.com/global-surface-water/downloads2021/occurrence/occurrence_30E_0Nv1_4_2021.tif
+
+floodplain:
+  permanent_occurrence_pct: 50           # permanent water, taken out of every flood map
+  permanent_buffer_px: 2                 # river banks move and pixels mix, so the edge is left out too
+  min_river_px: 40                       # smaller permanent ponds do not define the valley
+  max_height_above_river_m: 10
+  max_distance_from_river_m: 5000
+
+# Values chosen by `garissa-flood calibrate` on the area north of `split_latitude` only.
+detection:
+  smooth_px: 3
+  water_vv_db: -16
+  water_vh_db: -21
+  min_drop_db: 2.0                       # mean VV and VH drop against the dry baseline
+  min_patch_px: 25
+  grow_drop_db: 2.5                      # weaker water is kept only where it touches sure water
+
+calibration:
+  split_latitude: -0.35                  # north: choose the rule. South, with Garissa town: test it.
+  pairs: [["2024-05-20", "2024-05-19"], ["2024-05-08", "2024-05-14"]]   # radar date, optical date
+  preflood_date: "2024-04-02"            # no flood yet, so any flood pixel is a false alarm
+  max_false_flood_km2: 2.0
+  grid:
+    water_vv_db: [-14, -15, -16, -17, -18]
+    min_drop_db: [2.0, 3.0]
+    min_patch_px: [10, 25, 50]
+    grow_drop_db: [2.0, 2.5, 3.0]
+
+validation:
+  pairs: [["2024-04-26", "2024-04-29"], ["2024-05-08", "2024-05-09"], ["2024-05-08", "2024-05-14"],
+          ["2024-05-20", "2024-05-19"], ["2024-06-01", "2024-06-03"], ["2024-06-13", "2024-06-13"]]
+  unosat:                                # CC BY-SA, published on the Humanitarian Data Exchange
+    "2024-04-29": https://unosat.org/static/unosat_filesystem/3830/FL20240426KEN_SHP.zip
+    "2024-05-05": https://unosat.org/static/unosat_filesystem/3835/FL20240426KEN_SHP.zip
+  unosat_pairs: [["2024-04-26", "2024-04-29"], ["2024-05-08", "2024-05-05"]]
+
+exposure:
+  flood_window: ["2024-04-26", "2024-05-20"]     # dates that count towards the largest extent
+  optical_dates: ["2024-04-29", "2024-05-14", "2024-05-19"]
+  h3_resolution: 8
+  facility_min_confidence: 0.5
+  facility_dedup_m: 150
+  facility_near_m: 500

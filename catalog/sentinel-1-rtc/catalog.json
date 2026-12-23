@@ -1,0 +1,88 @@
+{
+  "type": "Catalog",
+  "id": "sentinel-1-rtc",
+  "stac_version": "1.1.0",
+  "description": "Digital Earth Africa Sentinel-1 terrain-corrected backscatter.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-01-21/s1_2024-01-21.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-02-02/s1_2024-02-02.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-02-14/s1_2024-02-14.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-02-26/s1_2024-02-26.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-03-09/s1_2024-03-09.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-03-21/s1_2024-03-21.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-04-02/s1_2024-04-02.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-04-14/s1_2024-04-14.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-04-26/s1_2024-04-26.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-05-08/s1_2024-05-08.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-05-20/s1_2024-05-20.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-06-01/s1_2024-06-01.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-06-13/s1_2024-06-13.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./s1_2024-06-25/s1_2024-06-25.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json"
+    }
+  ]
+}
