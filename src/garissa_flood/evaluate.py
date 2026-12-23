@@ -4,7 +4,6 @@ from __future__ import annotations
 import itertools
 import logging
 import re
-import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -20,7 +19,7 @@ from garissa_flood import detect
 from garissa_flood.config import Config
 from garissa_flood.grid import Grid
 from garissa_flood.maps import CLOUD, FLOOD, OUTSIDE, PERMANENT, Scene
-from garissa_flood.remote import read_aligned
+from garissa_flood.remote import DownloadError, download_zip, read_aligned
 
 log = logging.getLogger(__name__)
 
@@ -137,18 +136,9 @@ EXTENT = re.compile(r"(analysis|analysed|analyzed).*(extent|area)|aoi", re.I)
 
 
 def fetch_unosat(cfg: Config) -> list[Path]:
-    """Download the two UNOSAT shapefile packages (57 MB each) once."""
-    out = []
-    for date, url in cfg.raw["validation"]["unosat"].items():
-        dest = cfg.path("reference", f"unosat_{date}.zip")
-        if not dest.exists():
-            part = dest.with_suffix(".part")
-            with urllib.request.urlopen(url, timeout=300) as r, part.open("wb") as fh:  # noqa: S310
-                while chunk := r.read(1 << 20):
-                    fh.write(chunk)
-            part.replace(dest)
-        out.append(dest)
-    return out
+    """Download the two UNOSAT shapefile packages (57 MB each) once, and check that each is whole."""
+    return [download_zip(url, cfg.path("reference", f"unosat_{date}.zip"))
+            for date, url in cfg.raw["validation"]["unosat"].items()]
 
 
 def read_unosat(path: Path, date: str) -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
@@ -156,6 +146,8 @@ def read_unosat(path: Path, date: str) -> tuple[gpd.GeoDataFrame, gpd.GeoDataFra
 
     A package can hold layers for more than one image, so layers that carry the date win.
     """
+    if not zipfile.is_zipfile(path):
+        raise DownloadError(f"{path} is not a whole zip. Run `garissa-flood fetch-unosat` again, it repairs the file")
     with zipfile.ZipFile(path) as z:
         shp = [n for n in z.namelist() if n.lower().endswith(".shp")]
     stamp = date.replace("-", "")

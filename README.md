@@ -109,7 +109,7 @@ flood only dims the signal, because plants stand in it, so sure water has to be 
 - Radar is read on its own pixel grid and never resampled. A file on another grid is refused.
 - Each date is written once with a SHA-256. A rerun reads nothing new and gives the same numbers.
 - 28 checks run on every build. One is a warning that is worth reading: only 12 facilities are mapped.
-- 37 tests, including the whole pipeline on a made-up valley with a planted flood, cloud and gaps.
+- 51 tests, including the whole pipeline on a made-up valley with a planted flood, cloud and gaps.
 
 Design choices and what was rejected: [docs/decisions.md](docs/decisions.md).
 

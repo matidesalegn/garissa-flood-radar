@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from garissa_flood import catalog, config, evaluate, export, exposure, ingest, maps, quality, report
+from garissa_flood import catalog, config, evaluate, export, exposure, ingest, maps, quality, remote, report
 
 log = logging.getLogger("garissa_flood")
 CATALOG = Path("catalog")
@@ -98,5 +98,8 @@ def main(argv: list[str] | None = None) -> None:
     else:
         for step in STEPS if a.step == "all" else (a.step,):
             t = time.time()
-            single[step](cfg)
+            try:
+                single[step](cfg)
+            except remote.DownloadError as e:
+                raise SystemExit(f"garissa-flood {step}: {e}") from None
             log.info("%s done in %.0f s", step, time.time() - t)
