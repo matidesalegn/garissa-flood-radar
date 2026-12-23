@@ -7,6 +7,11 @@ the flood from free Sentinel-1 radar images, which see through cloud, and measur
 people and health facilities in or near the water. Then it checks the radar map against a
 different satellite and says plainly how much the radar missed.
 
+![Captioned slideshow of the project's maps and results](docs/images/walkthrough.gif)
+
+*A [48-second captioned slideshow](docs/video/walkthrough.mp4) made from saved maps and results, not a screen
+recording. Also on [YouTube](https://youtu.be/18R85kJ2IpA).*
+
 ![Radar before and during the flood](docs/results/radar_before_after.png)
 
 ## Results
