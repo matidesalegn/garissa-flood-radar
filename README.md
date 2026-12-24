@@ -5,7 +5,7 @@ By Matiwos Desalegn ([matidata.ethioneural.com](https://matidata.ethioneural.com
 In April and May 2024 the Tana River flooded the land around Garissa, Kenya. This project maps
 the flood from free Sentinel-1 radar images, which see through cloud, and measures the cropland,
 people and health facilities in or near the water. Then it checks the radar map against a
-different satellite and says plainly how much the radar missed.
+different satellite and against the United Nations' own maps, and says plainly how much the radar missed.
 
 ![Captioned slideshow of the project's maps and results](docs/images/walkthrough.gif)
 
@@ -58,15 +58,31 @@ So the radar numbers are a floor, not the answer. Use the "either one" row for e
 All numbers, every date and every rule that was tried: [docs/results/summary.md](docs/results/summary.md).
 The map of every date is a small GeoTIFF in [docs/results/maps/](docs/results/maps/), ready for QGIS.
 
-### Not done yet: the comparison with the United Nations maps
+### Against the United Nations maps
 
 The UN satellite centre, UNOSAT, published its own maps of this flood for
 [29 April](https://data.humdata.org/dataset/water-extent-in-garissa-city-and-mororo-village-kenya-as-of-29-april-2024)
-and [5 May](https://data.humdata.org/dataset/0562b27f-8bce-4754-bcbe-3ecd8f050cf0) (CC BY-SA). The
-code to score both maps against them is here and tested on a made-up package, but it has **not run
-on the real files**, because their server could not be reached from the machine used for the build.
-`make unosat` runs it, using the finished maps in [docs/results/maps/](docs/results/maps/). Until then the only reference is a Sentinel-2 map made in this same project,
-which is a different sensor but not an outside opinion.
+and [5 May](https://data.humdata.org/dataset/0562b27f-8bce-4754-bcbe-3ecd8f050cf0) (CC BY-SA). I scored
+the finished maps against them on 24 December 2026. Nothing in how the maps are made was changed afterwards.
+
+| Map here | UN map | Area checked | Of what this map called flood, the UN agreed | Of the UN's water, this map found |
+|---|---|---:|---:|---:|
+| Radar, 8 May | 5 May, from a Pléiades image | 104 km² | **91%** | **50%** |
+| Optical, 29 April | 29 April, from the same Sentinel-2 image | 204 km² | 97% | 83% |
+| Radar, 26 April | 29 April, from a Sentinel-2 image | 10,122 km² | 24% | 3% |
+
+- **The 8 May row is the independent test:** another satellite, mapped by other people. It says the same as
+  the optical check above: the radar map is usually right, and it misses half of the water.
+- **The optical row is a weaker test.** Both maps come from one image, so it shows that the two methods
+  agree, not that they are right.
+- **The 26 April row is very low, and it stays in the table.** The radar passed before the flood did. The
+  land that was under water on 29 April still looked dry to the radar on 26 April, and it only turned dark
+  in the next image, on 8 May. Most of what the radar did map that day, 6.3 of 8.9 km², is where the UN
+  marked cloud in the 29 April image, so its map could not confirm it. This row says little about the
+  method, but a lot about relying on a satellite that passes every 12 days.
+
+The full table and how each row was checked: [docs/results/unosat.md](docs/results/unosat.md). `make unosat`
+repeats it from the finished maps in [docs/results/maps/](docs/results/maps/).
 
 ## How it works
 
@@ -133,8 +149,9 @@ in a new folder gave the same pixels, the same flood maps and the same totals. T
 
 ## Limits
 
-- The Sentinel-2 map is a reference, not the truth. It counts very wet ground as water, it is blind
-  under cloud, and nobody checked either map in the field. Moving its water threshold from -0.1 to 0.2
+- The Sentinel-2 map is a reference, not the truth, and the UN calls its own maps preliminary.
+  The Sentinel-2 map counts very wet ground as water, it is blind
+  under cloud, and nobody checked any of these maps in the field. Moving its water threshold from -0.1 to 0.2
   moves the 8 May result from 91% and 41% to 72% and 62%.
 - I saw the southern scores while comparing three kinds of rule. The final values were picked on the
   north alone, but the choice of method may flatter the southern score a little.
