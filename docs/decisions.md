@@ -43,9 +43,19 @@ pixels around every cloud and shadow left out. It is a different physical measur
 sees water between plants much better. It is still a map made by the same author with a threshold, so
 `summary.md` shows how the scores move when that threshold moves.
 
-The UNOSAT maps are the outside opinion. Their packages are CC BY-SA shapefiles on unosat.org. The
-reader picks the water layer and the analysed area for the right date and stops if it cannot tell
-which is which, instead of guessing.
+The UNOSAT maps are the outside opinion. Both of their links serve one CC BY-SA package with every map of
+the event, so the layers are named one by one in `config/pipeline.yaml`. A name that is missing stops the
+run, and no other layer is picked in its place.
+
+For each date the package has two candidates, `FloodExtent` and `WaterExtent`. The score that counts uses
+**FloodExtent**, because it makes the same claim as the maps here: water that is not normally there.
+WaterExtent is all the water in the image, so the river too. Here the river is cut out with a different map
+(JRC), so its edges would not match and would count as misses. That is the reason for the choice, and not
+the score: `make unosat` prints both.
+
+For 29 April the analysed area is the one along the Tana and Galana rivers, because the flood layer was
+drawn along the same stretch. The package also has a smaller Garissa area, which fits the 160 km² on the
+UN's web page, but no flood layer of its own.
 
 ## 5. Leave the river out of every score
 

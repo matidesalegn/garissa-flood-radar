@@ -147,19 +147,34 @@ def test_best_rule_respects_the_false_alarm_limit():
         evaluate.best_rule(t[~t.allowed])
 
 
-def test_unosat_package_is_read_by_date(tmp_path):
-    water, area = box(39.60, -0.49, 39.605, -0.485), box(39.60, -0.50, 39.61, -0.48)
-    path = unosat_zip(tmp_path, {
-        "S2_20240429_FloodExtent_Garissa": water, "S2_20240429_AnalysisExtent_Garissa": area,
-        "PL_20240505_FloodExtent_Garissa": area, "PL_20240505_AnalysisExtent_Garissa": area})
-    w, a = evaluate.read_unosat(path, "2024-04-29")
-    assert evaluate.burn(w, GRID).sum() == 25 * 25 and evaluate.burn(a, GRID).sum() == 50 * 100
+# The Garissa, Tana and Kenya layers of the real package, as listed on 24 December 2026.
+UN_LAYERS = [
+    "PL_20240501_AnalysisExtent_Nairobi_Kiambu", "PL_20240501_CloudObstruction_Nairobi_Kiambu",
+    "PL_20240501_FloodExtent_Nairobi_Kiambu", "PL_20240505_AffectedRoad_Garissa",
+    "PL_20240505_AffectedStructure_Garissa", "PL_20240505_AnalysisExtent_Garissa", "PL_20240505_FloodExtent_Garissa",
+    "PL_20240505_WaterExtent_Garissa", "S2_20240429_AnalysisExtent_AlongTanaRiver_GalanaRiver",
+    "S2_20240429_AnalysisExtent_Garissa", "S2_20240429_CloudObstruction_AlongTanaRiver_GalanaRiver",
+    "S2_20240429_FloodExtent_AlongTanaRiver_GalanaRiver", "S2_20240429_PotentiallyAffectedStructure_Garissa",
+    "S2_20240429_WaterExtent_AlongTanaRiver_GalanaRiver", "VIIRS_20240424_20240428_AnalysisExtent_Kenya",
+    "VIIRS_20240424_20240428_CloudObstruction_Kenya", "VIIRS_20240424_20240428_MaximumFloodWaterExtent_Kenya"]
 
 
-def test_unosat_package_with_unknown_layers_is_refused(tmp_path):
-    path = unosat_zip(tmp_path, {"Buildings": box(39.60, -0.49, 39.605, -0.485)})
-    with pytest.raises(ValueError, match="cannot tell which layer"):
-        evaluate.read_unosat(path, "2024-04-29")
+def test_each_date_reads_exactly_the_layers_named_in_the_config(tmp_path):
+    shapes = {n: box(39.60, -0.50, 39.60 + (i + 1) * 0.001, -0.48) for i, n in enumerate(UN_LAYERS)}
+    path = unosat_zip(tmp_path, shapes)
+    unosat = config.load("config/pipeline.yaml", tmp_path).raw["validation"]["unosat"]
+    assert set(unosat) == {"2024-04-29", "2024-05-05"}
+    for date, u in unosat.items():
+        names = {k: v for k, v in u.items() if k != "url"}
+        assert {"flood", "water", "area"} <= set(names) and all(date.replace("-", "") in v for v in names.values())
+        got = evaluate.read_unosat(path, names)
+        assert {k: g.geometry.iloc[0].bounds for k, g in got.items()} == {k: shapes[v].bounds for k, v in names.items()}
+
+
+def test_a_missing_unosat_layer_stops_the_run(tmp_path):
+    path = unosat_zip(tmp_path, {"S2_20240429_WaterExtent_Garissa": box(39.60, -0.49, 39.605, -0.485)})
+    with pytest.raises(ValueError, match="0 layers named S2_20240429_FloodExtent_Garissa"):
+        evaluate.read_unosat(path, {"flood": "S2_20240429_FloodExtent_Garissa"})
 
 
 # --- exposure ---------------------------------------------------------------

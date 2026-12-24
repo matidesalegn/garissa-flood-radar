@@ -129,4 +129,4 @@ def test_the_command_says_what_to_do_instead_of_a_traceback(monkeypatch):
 def test_scoring_a_broken_package_says_to_fetch_it_again(tmp_path):
     (tmp_path / "u.zip").write_bytes(ZIP[:1000])
     with pytest.raises(remote.DownloadError, match="fetch-unosat"):
-        evaluate.read_unosat(tmp_path / "u.zip", "2024-04-29")
+        evaluate.read_unosat(tmp_path / "u.zip", {"flood": "x"})

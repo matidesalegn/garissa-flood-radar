@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import itertools
 import logging
-import re
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -131,37 +130,27 @@ def reference_sensitivity(cfg: Config, scene: Scene | None = None) -> pd.DataFra
 
 # --- UNOSAT ---------------------------------------------------------------------------------------
 
-WATER = re.compile(r"(flood|water).*extent|satellite.*water", re.I)
-EXTENT = re.compile(r"(analysis|analysed|analyzed).*(extent|area)|aoi", re.I)
-
-
 def fetch_unosat(cfg: Config) -> list[Path]:
     """Download the two UNOSAT shapefile packages (57 MB each) once, and check that each is whole."""
-    return [download_zip(url, cfg.path("reference", f"unosat_{date}.zip"))
-            for date, url in cfg.raw["validation"]["unosat"].items()]
+    return [download_zip(u["url"], cfg.path("reference", f"unosat_{date}.zip"))
+            for date, u in cfg.raw["validation"]["unosat"].items()]
 
 
-def read_unosat(path: Path, date: str) -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
-    """(water polygons, analysed area) for one date from a UNOSAT zip.
-
-    A package can hold layers for more than one image, so layers that carry the date win.
-    """
+def read_unosat(path: Path, layers: dict[str, str]) -> dict[str, gpd.GeoDataFrame]:
+    """The named layers of a UNOSAT zip. Stops if a name is not there exactly once, and never picks another."""
     if not zipfile.is_zipfile(path):
         raise DownloadError(f"{path} is not a whole zip. Run `garissa-flood fetch-unosat` again, it repairs the file")
     with zipfile.ZipFile(path) as z:
         shp = [n for n in z.namelist() if n.lower().endswith(".shp")]
-    stamp = date.replace("-", "")
-    dated = [n for n in shp if stamp in n]
-    pool = dated or shp
-
-    def one(rx: re.Pattern, what: str) -> gpd.GeoDataFrame:
-        hits = [n for n in pool if rx.search(Path(n).stem)] or [n for n in shp if rx.search(Path(n).stem)]
-        hits = [n for n in hits if not (rx is WATER and EXTENT.search(Path(n).stem))]
+    out = {}
+    for what, name in layers.items():
+        hits = [n for n in shp if Path(n).stem == name]
         if len(hits) != 1:
-            raise ValueError(f"cannot tell which layer is the {what} for {date}: {hits or shp}")
+            raise ValueError(f"{path.name} holds {len(hits)} layers named {name}; it has {sorted(shp)}")
+        log.info("%s, %s: %s", path.name, what, name)
         g = pyogrio.read_dataframe(f"/vsizip/{path}/{hits[0]}")
-        return g[g.geometry.notna()].to_crs("EPSG:4326")
-    return one(WATER, "water extent"), one(EXTENT, "analysed area")
+        out[what] = g[g.geometry.notna()].to_crs("EPSG:4326")
+    return out
 
 
 def burn(g: gpd.GeoDataFrame, grid: Grid) -> np.ndarray:
@@ -172,6 +161,9 @@ def burn(g: gpd.GeoDataFrame, grid: Grid) -> np.ndarray:
 def against_unosat(cfg: Config, folder: Path) -> pd.DataFrame:
     """Radar and Sentinel-2 maps against UNOSAT, inside the area UNOSAT analysed.
 
+    The score that counts is against the UN's flood layer. The same score against all the water it mapped is
+    printed beside it, so the choice of layer is in the open. `under_un_cloud_km2` is the part of the map's flood
+    that lies where the UN's own image was cloudy; it is reported and changes no score.
     Reads the finished maps from `folder`, so the scenes are not needed.
     """
     rows = []
@@ -179,14 +171,17 @@ def against_unosat(cfg: Config, folder: Path) -> pd.DataFrame:
         path = cfg.path("reference", f"unosat_{ref_date}.zip")
         if not path.exists():
             raise FileNotFoundError(f"{path} is missing; run `garissa-flood fetch-unosat` first")
-        water, area = read_unosat(path, ref_date)
-        ref, inside = burn(water, cfg.grid), burn(area, cfg.grid)
+        names = {k: v for k, v in cfg.raw["validation"]["unosat"][ref_date].items() if k != "url"}
+        un = {k: burn(g, cfg.grid) for k, g in read_unosat(path, names).items()}
         for kind, date in (("radar", radar), ("optical", ref_date)):
             tif = folder / f"{kind}_{date}.tif"
             if not tif.exists():
                 continue
             m = read_aligned(str(tif), cfg.grid)
             # The river is left out for both. Cloud and land outside the floodplain is unknown to the optical map.
-            where = inside & (m != PERMANENT) & (True if kind == "radar" else ~np.isin(m, [CLOUD, OUTSIDE]))
-            rows.append({"map": kind, "date": date, "unosat": ref_date, **scores(m == FLOOD, ref, where, cfg.grid)})
+            where = un["area"] & (m != PERMANENT) & (True if kind == "radar" else ~np.isin(m, [CLOUD, OUTSIDE]))
+            hidden = cfg.grid.area_km2((m == FLOOD) & where & un["cloud"]) if "cloud" in un else float("nan")
+            rows += [{"map": kind, "date": date, "unosat": ref_date, "un_layer": layer,
+                      **scores(m == FLOOD, un[layer], where, cfg.grid), "under_un_cloud_km2": hidden}
+                     for layer in ("flood", "water")]
     return pd.DataFrame(rows)

@@ -75,8 +75,19 @@ validation:
   pairs: [["2024-04-26", "2024-04-29"], ["2024-05-08", "2024-05-09"], ["2024-05-08", "2024-05-14"],
           ["2024-05-20", "2024-05-19"], ["2024-06-01", "2024-06-03"], ["2024-06-13", "2024-06-13"]]
   unosat:                                # CC BY-SA, published on the Humanitarian Data Exchange
-    "2024-04-29": https://unosat.org/static/unosat_filesystem/3830/FL20240426KEN_SHP.zip
-    "2024-05-05": https://unosat.org/static/unosat_filesystem/3835/FL20240426KEN_SHP.zip
+    # Both links serve one package with every map of the event, so each layer is named here and nothing is guessed.
+    # flood = water that is not normally there. water = all water, the river included. See docs/decisions.md, 4.
+    "2024-04-29":
+      url: https://unosat.org/static/unosat_filesystem/3830/FL20240426KEN_SHP.zip
+      flood: S2_20240429_FloodExtent_AlongTanaRiver_GalanaRiver
+      water: S2_20240429_WaterExtent_AlongTanaRiver_GalanaRiver
+      area: S2_20240429_AnalysisExtent_AlongTanaRiver_GalanaRiver
+      cloud: S2_20240429_CloudObstruction_AlongTanaRiver_GalanaRiver
+    "2024-05-05":
+      url: https://unosat.org/static/unosat_filesystem/3835/FL20240426KEN_SHP.zip
+      flood: PL_20240505_FloodExtent_Garissa
+      water: PL_20240505_WaterExtent_Garissa
+      area: PL_20240505_AnalysisExtent_Garissa
   unosat_pairs: [["2024-04-26", "2024-04-29"], ["2024-05-08", "2024-05-05"]]
 
 exposure:

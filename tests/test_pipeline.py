@@ -97,14 +97,21 @@ def test_unosat_scores_come_from_the_finished_maps(built, tmp_path):
     cfg = built[0]
     export.run(cfg, tmp_path)
     cfg.raw["validation"]["unosat_pairs"] = [[EVENT, "2024-05-14"]]
+    cfg.raw["validation"]["unosat"] = {"2024-05-14": {"url": "", "flood": "Flood", "water": "Water", "area": "Area",
+                                                      "cloud": "Cloud"}}
     w, n, r = cfg.grid.west, cfg.grid.north, cfg.grid.res
     flood = box(w + 150 * r, n - 180 * r, w + 200 * r, n - 100 * r)          # the planted flood
     area = box(w + 100 * r, n - 200 * r, w + 230 * r, n - 80 * r)
-    unosat_zip(tmp_path, {"S2_20240514_FloodExtent": flood, "S2_20240514_AnalysisExtent": area}).rename(
+    more = box(w + 110 * r, n - 180 * r, w + 200 * r, n - 100 * r)           # the same with other water beside it
+    cloud = box(w + 150 * r, n - 180 * r, w + 175 * r, n - 100 * r)          # hides half of the flood from the UN
+    unosat_zip(tmp_path, {"Flood": flood, "Water": more, "Area": area, "Cloud": cloud}).rename(
         cfg.path("reference", "unosat_2024-05-14.zip"))
-    t = evaluate.against_unosat(cfg, tmp_path).set_index("map")
+    both = evaluate.against_unosat(cfg, tmp_path).set_index("map")
+    t, all_water = both[both.un_layer == "flood"], both[both.un_layer == "water"]
     assert t.loc["radar", "f1"] > 0.95 and t.loc["optical", "f1"] > 0.95
     assert t.loc["optical", "checked_km2"] < t.loc["radar", "checked_km2"]      # cloud is not scored
+    assert all_water.loc["radar", "recall"] < 0.7 < t.loc["radar", "recall"]    # the layers are not mixed up
+    assert t.loc["radar", "under_un_cloud_km2"] == pytest.approx(t.loc["radar", "radar_km2"] / 2, rel=0.1)
 
 
 def test_a_rerun_reads_nothing_and_changes_nothing(built, monkeypatch):
