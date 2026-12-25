@@ -23,15 +23,16 @@ bare, smooth soil looks like water to a radar.
 | Rule | F1, north | False flood, 2 April | Precision, south | Recall, south |
 |---|---:|---:|---:|---:|
 | Dark on the day, no comparison | 0.47 | 13.6 km² | 83% | 14% |
-| Dark, and darker than the dry season | 0.35 | 0.8 km² | 94% | 12% |
+| Dark, and darker than the dry season | 0.34 | 0.8 km² | 94% | 12% |
 | The same, grown into weaker darkening that touches it | **0.48** | 2.0 km² | 87% | **48%** |
 
 (8 May radar, 14 May optical. Written by `garissa-flood validate`.)
 
 The values inside the rule come from a search over 90 combinations (`make calibrate`), scored on two
 date pairs in the north zone only, with at most 2 km² of false flood there on 2 April. Without that
-limit the search prefers looser rules that "find" several times more flood before there was any. The
-chosen values are inside the search range, not at its edge.
+limit the search prefers looser rules that "find" several times more flood before there was any. Three
+of the four chosen values are inside the search range. The fourth, `min_drop_db` at 2.0, is the lowest value
+tried, so a smaller drop might score better and was not tested.
 
 Some earlier kinds of rule were tried by hand before the pipeline was written, and the southern scores
 were visible while doing that. So the held-out score may flatter the method slightly.

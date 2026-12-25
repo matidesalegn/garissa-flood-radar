@@ -16,7 +16,9 @@ recording. Also on [YouTube](https://youtu.be/18R85kJ2IpA).*
 
 ## Results
 
-Largest flood seen between 26 April and 20 May 2024, permanent river water not counted:
+Land that was under water on at least one image between 26 April and 20 May 2024, all dates added
+together, permanent river water not counted. The most on a single day was 57 km² by radar (8 May) and
+93 km² by optical (14 May):
 
 | Map | Flooded land | Cropland in water | People in water |
 |---|---:|---:|---:|
@@ -93,7 +95,7 @@ flowchart LR
     S2[Sentinel-2 optical<br/>8 dates]
     ST[WorldCover, HRSL, Copernicus DEM,<br/>JRC water, Overture]
   end
-  C[STAC catalogue<br/>every file pinned by ETag] --> Z
+  C[STAC catalogue<br/>every scene pinned by ETag] --> Z
   S1 & S2 & ST -->|windowed reads| Z[(Zarr cubes<br/>on one 22 m grid)]
   Z -->|Dask| F[Smoothed dB and<br/>dry season average]
   F --> R[Flood rule per date]
@@ -121,11 +123,13 @@ flood only dims the signal, because plants stand in it, so sure water has to be 
 
 **What makes the run repeatable.**
 
-- Every source file is pinned by size and ETag in [catalog/](catalog/). A changed file stops the run.
+- Every radar and optical scene is pinned by size and ETag in [catalog/](catalog/). A changed scene stops the run.
+  The background layers are named by version (WorldCover v200, JRC 2021, Overture 2026-12-16.0) but not pinned,
+  and Meta publishes the population map only as "latest", so the people counts can move if it is replaced.
 - Radar is read on its own pixel grid and never resampled. A file on another grid is refused.
 - Each date is written once with a SHA-256. A rerun reads nothing new and gives the same numbers.
 - 28 checks run on every build. One is a warning that is worth reading: only 12 facilities are mapped.
-- 51 tests, including the whole pipeline on a made-up valley with a planted flood, cloud and gaps.
+- 53 tests, including the whole pipeline on a made-up valley with a planted flood, cloud and gaps.
 
 Design choices and what was rejected: [docs/decisions.md](docs/decisions.md).
 

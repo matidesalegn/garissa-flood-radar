@@ -133,14 +133,14 @@ def run(cfg: Config, exposure: dict, validation: pd.DataFrame, calibration: pd.D
         SELECT name, level, least(radar_distance_m, optical_distance_m) AS metres_to_flood
         FROM read_parquet('{fac}') ORDER BY 3 LIMIT 3""").df()
     ext = pd.DataFrame([{"map": k, **v} for k, v in exposure["largest_extent"].items()])
-    a = exposure["study_area"]
+    a, window = exposure["study_area"], cfg.raw["exposure"]["flood_window"]
     cols = ["radar", "optical", "days_apart", "zone", "clear_share", "radar_km2", "reference_km2", "precision",
             "recall", "f1", "iou"]
     text = f"""# Results of the last full run
 
 Written by `garissa-flood report`. Do not edit by hand.
 
-## Largest flood seen between {cfg.raw['exposure']['flood_window'][0]} and {cfg.raw['exposure']['flood_window'][1]}
+## Land under water at some point between {window[0]} and {window[1]}, all dates added together
 
 {md(ext, {'flood_km2': 1, 'cropland_ha': 0, 'people': 0})}
 The floodplain searched is {a['floodplain_km2']:,.0f} km2, with {a['cropland_ha']:,.0f} ha of mapped cropland and
