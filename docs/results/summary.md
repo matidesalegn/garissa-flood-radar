@@ -2,7 +2,7 @@
 
 Written by `garissa-flood report`. Do not edit by hand.
 
-## Largest flood seen between 2024-04-26 and 2024-05-20
+## Land under water at some point between 2024-04-26 and 2024-05-20, all dates added together
 
 | map | flood_km2 | cropland_ha | people |
 |---|---|---|---|

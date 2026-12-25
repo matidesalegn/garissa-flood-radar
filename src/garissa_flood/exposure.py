@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 
 
 def extents(cfg: Config, s: Scene) -> dict[str, np.ndarray]:
-    """The largest flood each sensor saw inside the flood window, and both together."""
+    """Land each sensor saw flooded on any date of the flood window, and by either one. A union, not the peak day."""
     e = cfg.raw["exposure"]
     first, last = e["flood_window"]
     radar = np.zeros(cfg.grid.shape, bool)
